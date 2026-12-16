@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+requests
+numpy
+opencv-python
+ultralytics
+faster-whisper
+edge-tts
+psycopg[binary]
+psycopg2-binary

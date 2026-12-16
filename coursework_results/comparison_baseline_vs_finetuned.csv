@@ -1,0 +1,3 @@
+﻿Модель,Top-1 Accuracy (%),Top-5 Accuracy (%),Macro F1 (%)
+Baseline (yolov8n-cls ImageNet),85.59,98.31,85.26
+"Fine-tuned (наша модель, 120 пород)",74.38,94.72,73.84

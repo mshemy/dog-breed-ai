@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+rag_env/
+
+# IDE
+.idea/
+.vscode/
+
+# Временные файлы и кэш изображений
+response.mp3
+temp_*
+static/*.jpg
+static/*.jpeg
+static/*.png
+!static/.gitkeep
+
+# Предобученные базовые веса (Ultralytics скачивает их автоматически)
+yolov8n.pt
+yolov8n-cls.pt
+
+# Документы курсовой (сдаются отдельно)
+*.docx
+*.pdf
