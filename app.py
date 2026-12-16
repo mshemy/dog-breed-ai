@@ -351,15 +351,19 @@ async def predict_breed(file: UploadFile):
         if img is None:
             raise HTTPException(status_code=400, detail="Не удалось прочитать изображение.")
 
-        # 1. Ищем собаку через YOLO, чтобы обрезать лишний фон
+        # 1. Ищем собаку через YOLO, чтобы обрезать лишний фон и отсечь других животных/объекты
         det_results = yolo_model(img, conf=0.25)[0]
         dog_boxes = []
+        other_objects = []
         for box in det_results.boxes:
             cls_name = det_results.names[int(box.cls[0])]
+            conf_val = float(box.conf[0])
             if cls_name == 'dog':
                 x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
                 area = (x2 - x1) * (y2 - y1)
                 dog_boxes.append((area, x1, y1, x2, y2))
+            elif conf_val >= 0.30:
+                other_objects.append(cls_name)
 
         crop_img = img
         found_dog_box = False
@@ -370,6 +374,11 @@ async def predict_breed(file: UploadFile):
             pad_x = int((x2 - x1) * 0.1)
             pad_y = int((y2 - y1) * 0.1)
             crop_img = img[max(0, y1 - pad_y):min(h, y2 + pad_y), max(0, x1 - pad_x):min(w, x2 + pad_x)]
+        elif other_objects:
+            return {
+                'found': False,
+                'message': 'На изображении не найдена собака (обнаружен другой объект). Пожалуйста, загрузите фото собаки.'
+            }
 
         # 2. Классифицируем породу нашей дообученной моделью (120 пород Stanford Dogs)
         cls_model = get_breed_model()
@@ -377,8 +386,8 @@ async def predict_breed(file: UploadFile):
         top3_indices = cls_res.probs.top5[:3]
         top3_confs = cls_res.probs.top5conf[:3].tolist()
 
-        # Если детектор не нашёл собаку и уверенность классификатора низкая — сообщаем пользователю
-        if not found_dog_box and top3_confs[0] < 0.40:
+        # Если детектор не нашёл ни собаку, ни другие объекты — требуем высокую уверенность классификатора (>= 85%)
+        if not found_dog_box and top3_confs[0] < 0.85:
             return {
                 'found': False,
                 'message': 'На изображении не удалось найти собаку. Попробуйте загрузить более чёткое фото.'
